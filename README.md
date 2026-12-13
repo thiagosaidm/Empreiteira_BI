@@ -1,6 +1,6 @@
 # Obra BI — controle financeiro de obras com custo zero
 
-BI de custos para **pequenas construtoras e empreiteiros** que hoje controlam tudo no papel e não pagam licença de software.
+BI de custos para empreiteira familiar que hoje controlam tudo no papel e não pagam licença de software.
 Os lançamentos são feitos num app no celular, os dados ficam numa planilha do Google, e um painel em HTML mostra
 lucro, custo por obra, orçamento × gasto e mão de obra, com exportação em PDF/JPG e backup local.
 
