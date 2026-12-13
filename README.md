@@ -59,19 +59,6 @@ flowchart LR
   diária e passagem preenchidas pelo cadastro do funcionário, exclusão desligada no app.
 - **Os dados são do cliente:** app e planilha ficam na conta Google da empresa, com o implantador só como coautor.
 
-## Como usar
-
-```bash
-# 1. Gerar as planilhas (modelo em branco + exemplo fictício)
-pip install openpyxl
-python scripts/gerar_planilhas.py
-
-# 2. Gerar o painel (baixa as bibliotecas do npm e embute tudo em um .html)
-python scripts/build_painel.py      # -> docs/index.html
-```
-
-- Abra `docs/index.html` no navegador e carregue `planilhas/dados_exemplo.xlsx`.
-- Para um cliente real, siga [appsheet/CONFIGURACAO.md](appsheet/CONFIGURACAO.md).
 
 ## Estrutura
 
@@ -84,13 +71,3 @@ appsheet/CONFIGURACAO.md      passo a passo do app
 docs/                         demo publicada no GitHub Pages
 ```
 
-## Limitações e próximos passos
-
-- O AppSheet gratuito serve para protótipo. Uso comercial em escala exige licença ou outra camada de entrada.
-- A atualização do painel é manual. O próximo passo é um Apps Script que exporta um .xlsx por dia para uma pasta
-  do Drive sincronizada com o PC (automático e privado).
-- Para vários clientes: app-mestre clonável e, no futuro, uma aplicação web própria com banco de dados.
-
-## Licença
-
-[MIT](LICENSE)
