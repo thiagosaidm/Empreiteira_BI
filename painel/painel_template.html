@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obra BI · Painel financeiro de obras</title>
+<style>
+:root{
+  --bg:#09090b; --surface:#131317; --surface2:#1a1a20; --text:#f4f4f5; --text2:#a1a1aa; --line:#27272f;
+  --y:#ffd60a; --y2:#ffe94d; --yglow:rgba(255,214,10,.35);
+  --s2:#ff4f8b; --good:#3ddc84; --bad:#ff4d6d; --warn:#ffb020;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);font-size:15px;
+  background:radial-gradient(1200px 500px at 85% -10%,rgba(255,214,10,.10),transparent 60%),radial-gradient(900px 400px at -10% 10%,rgba(255,214,10,.05),transparent 60%),var(--bg);min-height:100vh}
+header{position:relative;background:#050506;padding:16px 24px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,#050506 14px 28px);opacity:.9}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--y);color:#09090b;display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 0 22px var(--yglow)}
+header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.3px}
+header h1 span{font-weight:600;font-size:15px;letter-spacing:.4px;margin-left:6px;color:var(--y);text-shadow:0 0 14px var(--yglow)}
+header .sub{font-size:12.5px;color:var(--text2)}
+nav{display:flex;gap:6px;background:var(--surface);padding:4px;border-radius:11px;border:1px solid var(--line)}
+nav button{background:transparent;border:0;color:var(--text2);padding:7px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+nav button.on{background:var(--y);color:#09090b;box-shadow:0 0 16px var(--yglow)}
+main{max-width:1260px;margin:0 auto;padding:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:14px}
+.bar label{font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:4px;text-transform:uppercase;letter-spacing:.6px}
+select,input[type=text],input[type=search]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);min-width:180px;outline:none}
+select:focus,input:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,214,10,.18)}
+select option{background:#1a1a20}
+.btn{font:inherit;font-size:14px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--text);cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:hover{border-color:var(--y);color:var(--y)}
+.btn.primary{background:var(--y);border-color:var(--y);color:#09090b;font-weight:700;box-shadow:0 0 18px var(--yglow)}
+.btn.primary:hover{background:var(--y2);color:#09090b}
+.spacer{flex:1}
+.status{font-size:12.5px;color:var(--text2)}
+.status b{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{position:relative;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--y);box-shadow:0 0 14px var(--y)}
+.kpi .k{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.7px}
+.kpi .v{font-size:26px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .h{font-size:12px;color:var(--text2);margin-top:4px}
+.kpi.hero{border-color:rgba(255,214,10,.45);box-shadow:0 0 0 1px rgba(255,214,10,.15),0 0 30px rgba(255,214,10,.10)}
+.pos{color:var(--good);text-shadow:0 0 14px rgba(61,220,132,.35)} .neg{color:var(--bad);text-shadow:0 0 14px rgba(255,77,109,.35)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--y);box-shadow:0 0 10px var(--y)}
+.card .note{font-size:12px;color:var(--text2);margin-bottom:12px}
+.chartbox{position:relative;height:280px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--text2);border-bottom:1px solid var(--line);padding:8px;white-space:nowrap;position:sticky;top:0;background:var(--surface);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td{border-bottom:1px solid #1f1f26;padding:8px;vertical-align:middle}
+tr:hover td{background:rgba(255,214,10,.03)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{max-height:420px;overflow:auto}
+.scroll::-webkit-scrollbar{width:8px;height:8px}.scroll::-webkit-scrollbar-thumb{background:#2c2c35;border-radius:4px}
+.prog{height:8px;background:#24242b;border-radius:4px;overflow:hidden;min-width:90px}
+.prog i{display:block;height:100%;background:var(--y);border-radius:4px;box-shadow:0 0 10px var(--y)}
+.prog i.over{background:var(--bad);box-shadow:0 0 10px var(--bad)} .prog i.alert{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:10px;background:#24242b;color:#d4d4d8;border:1px solid #30303a}
+.tag.in{background:rgba(255,214,10,.10);color:var(--y);border-color:rgba(255,214,10,.35)}
+.tag.out{background:rgba(255,79,139,.10);color:#ff8ab0;border-color:rgba(255,79,139,.35)}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.alert{font-size:13.5px;padding:9px 12px;border-radius:10px;background:rgba(255,176,32,.07);border:1px solid rgba(255,176,32,.30);color:#ffd9a0}
+.alert b{color:#fff}
+.alert.ok{background:rgba(61,220,132,.07);border-color:rgba(61,220,132,.3);color:#a7f3c9}
+.empty{padding:70px 20px;text-align:center;color:var(--text2)}
+.empty h2{color:var(--text);font-size:21px;justify-content:center}
+.empty b{color:var(--y)}
+.help{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 28px;line-height:1.6;max-width:940px}
+.help h2{font-size:18px;margin-top:24px;color:var(--y);text-shadow:0 0 12px rgba(255,214,10,.25)} .help h2:first-child{margin-top:0}
+.help code{background:#24242b;color:var(--y2);padding:1px 6px;border-radius:5px;font-size:12.5px}
+.help li{margin-bottom:5px}
+.help b{color:#fff}
+.hidden{display:none!important}
+.muted{color:var(--text2)} .warnt{color:var(--warn)}
+.rpthead{display:none;align-items:center;justify-content:space-between;gap:16px;background:#050506;border:1px solid var(--line);border-radius:var(--r);padding:16px 20px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.rpthead:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,#050506 14px 28px)}
+.rpthead .rt{font-size:20px;font-weight:700}.rpthead .rt span{color:var(--y);font-size:15px;font-weight:600;margin-left:6px}
+.rpthead .rs{font-size:12.5px;color:var(--text2)}
+.rmeta{text-align:right;font-size:13px;color:var(--text2);line-height:1.6}.rmeta b{color:var(--text)}
+body.exporting .rpthead{display:flex}
+body.exporting .bar{display:none!important}
+body.exporting .scroll{max-height:none;overflow:visible}
+body.exporting #cardMov{display:none}
+body.exporting main{width:1240px;max-width:none}
+body.exporting .kpi,body.exporting .card{box-shadow:none}
+.tag{white-space:nowrap}
+body.exporting td.n,body.exporting .kpi .v{font-variant-numeric:normal}
+.busy{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:99;color:var(--y);font-size:18px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">O</div><div><h1>OBRA <span>BI</span></h1><div class="sub">Painel financeiro · entradas, gastos e resultado das obras</div></div></div>
+  <nav><button id="tabDash" class="on">Painel</button><button id="tabHelp">Como usar</button></nav>
+</header>
+<main>
+<section id="viewDash">
+  <div class="bar">
+    <button class="btn primary" id="btnUpdate" title="Busca os dados mais recentes do Google Planilhas">⟳ Atualizar do Google</button>
+    <label class="btn" style="flex-direction:row;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text)">📂 Abrir arquivo .xlsx<input type="file" id="file" accept=".xlsx,.xls" hidden></label>
+    <button class="btn" id="btnBackup">💾 Baixar backup</button>
+    <button class="btn" id="btnPdf">📄 Baixar PDF</button>
+    <button class="btn" id="btnJpg">🖼️ Baixar JPG</button>
+    <span class="spacer"></span>
+    <span class="status" id="status">Nenhum dado carregado</span>
+  </div>
+
+  <div id="emptyState" class="card empty">
+    <h2>Carregue os dados para ver o painel</h2>
+    <p>Clique em <b>Abrir arquivo .xlsx</b> e escolha a planilha <b>modelo_controle_financeiro.xlsx</b> (ou um backup),<br>
+    ou configure o link do Google em <b>Como usar → Passo 4</b> e clique em <b>Atualizar do Google</b>.</p>
+    <p id="demoBox" class="hidden"><button class="btn primary" id="btnDemo">▶ Ver com dados de exemplo</button></p>
+  </div>
+
+  <div id="dash" class="hidden">
+    <div id="rptHead" class="rpthead">
+      <div class="brand"><div class="logo">O</div><div><div class="rt">OBRA <span>BI</span></div><div class="rs">Relatório financeiro</div></div></div>
+      <div class="rmeta"><div>Período: <b id="rPer"></b></div><div>Obra: <b id="rObra"></b></div><div>Gerado em <span id="rGen"></span></div></div>
+    </div>
+    <div class="bar filters">
+      <label>Período<select id="fMes"></select></label>
+      <label>Obra<select id="fObra"></select></label>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Entradas</div><div class="v" id="kIn">-</div><div class="h" id="kInH"></div></div>
+      <div class="kpi"><div class="k">Saídas</div><div class="v" id="kOut">-</div><div class="h" id="kOutH"></div></div>
+      <div class="kpi hero"><div class="k">Resultado</div><div class="v" id="kRes">-</div><div class="h" id="kResH"></div></div>
+      <div class="kpi"><div class="k">Margem</div><div class="v" id="kMar">-</div><div class="h">resultado ÷ entradas</div></div>
+      <div class="kpi"><div class="k">Mão de obra</div><div class="v" id="kMo">-</div><div class="h" id="kMoH"></div></div>
+    </div>
+    <div class="grid">
+      <div class="card full"><h2>Pontos de atenção</h2><div class="note">O que precisa ser conferido para os números ficarem confiáveis</div><div class="alerts" id="alerts"></div></div>
+      <div class="card"><h2>Entradas e saídas por mês</h2><div class="note">Respeita o filtro de obra; mostra todos os meses</div><div class="chartbox"><canvas id="cMes"></canvas></div></div>
+      <div class="card"><h2>Saídas por categoria</h2><div class="note">Onde o dinheiro está indo no período</div><div class="chartbox"><canvas id="cCat"></canvas></div></div>
+      <div class="card full"><h2>Obras: orçamento × gasto</h2><div class="note">Gasto = lançamentos de saída + diárias e passagens da obra (todo o período)</div><div class="scroll"><table id="tObras"></table></div></div>
+      <div class="card"><h2>Mão de obra por funcionário</h2><div class="note">Diárias + passagens no período</div><div class="chartbox"><canvas id="cFunc"></canvas></div></div>
+      <div class="card"><h2>Resultado por obra</h2><div class="note">Entradas − saídas no período</div><div class="chartbox"><canvas id="cResObra"></canvas></div></div>
+      <div class="card full" id="cardMov">
+        <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:8px">
+          <div><h2>Todos os movimentos</h2><div class="note" style="margin:0">Lançamentos e diárias juntos, mais recentes primeiro</div></div>
+          <span class="spacer"></span><input type="search" id="q" placeholder="Buscar (descrição, obra, categoria...)">
+        </div>
+        <div class="scroll"><table id="tMov"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="viewHelp" class="hidden"><div class="help">
+<h2>Como o sistema funciona</h2>
+<p>Os dados ficam numa <b>planilha do Google</b> (de graça). No dia a dia, quem cuida das contas lança tudo pelo <b>app AppSheet</b> no celular. Este painel lê a planilha e mostra os números. O botão <b>Baixar backup</b> salva uma cópia completa dos dados no computador.</p>
+
+<h2>Passo 1: colocar a planilha no Google</h2>
+<ol>
+<li>Entre em <b>drive.google.com</b> com a conta Google da empresa (pode ser um Gmail comum).</li>
+<li>Arraste o arquivo <code>modelo_controle_financeiro.xlsx</code> para o Drive.</li>
+<li>Abra o arquivo e use <b>Arquivo → Salvar como Planilhas Google</b>. A partir daqui, use só essa versão convertida.</li>
+<li>Resolva as pendências da aba <b>LEIA-ME</b> (datas e obras em amarelo).</li>
+</ol>
+
+<h2>Passo 2: criar o app no AppSheet</h2>
+<ol>
+<li>Com a planilha aberta: <b>Extensões → AppSheet → Criar um app</b>. O app é criado com a primeira aba de dados.</li>
+<li>No editor do AppSheet, em <b>Data → + (Add table)</b>, adicione as abas <code>Lancamentos</code>, <code>Diarias</code>, <code>Obras</code>, <code>Funcionarios</code> e <code>Categorias</code>. Pode remover a tabela <code>LEIA-ME</code> se ela aparecer.</li>
+<li>Em cada tabela, abra <b>Columns</b> e ajuste conforme o quadro abaixo.</li>
+<li>Em <b>Lancamentos</b> e <b>Diarias</b>, nas configurações da tabela, deixe marcado <b>Adds, Updates</b> (e <b>Deletes</b>, se quiser permitir apagar).</li>
+<li>Em <b>Views</b>, crie duas visões principais: <b>Novo gasto/recebimento</b> (form de Lancamentos) e <b>Nova diária</b> (form de Diarias).</li>
+<li>Instale o app <b>AppSheet</b> no celular (Android/iPhone), entre com a mesma conta Google e abra o app.</li>
+</ol>
+<table style="margin:8px 0 6px">
+<tr><th>Tabela</th><th>Coluna</th><th>Configuração</th></tr>
+<tr><td>Lancamentos</td><td>ID</td><td>Key ✔ · Initial value <code>UNIQUEID()</code> · Show ✘</td></tr>
+<tr><td>Lancamentos</td><td>Data</td><td>Type <b>Date</b> · Initial value <code>TODAY()</code> · Require ✔</td></tr>
+<tr><td>Lancamentos</td><td>Tipo</td><td>Type <b>Enum</b> · valores <code>Entrada</code>, <code>Saída</code> · Require ✔</td></tr>
+<tr><td>Lancamentos</td><td>Categoria</td><td>Type <b>Ref</b> → Categorias · Valid If <code>SELECT(Categorias[Categoria], [Tipo] = [_THISROW].[Tipo])</code></td></tr>
+<tr><td>Lancamentos</td><td>Obra</td><td>Type <b>Ref</b> → Obras</td></tr>
+<tr><td>Lancamentos</td><td>Valor</td><td>Type <b>Price</b> · Require ✔ (sempre positivo)</td></tr>
+<tr><td>Lancamentos</td><td>Comprovante</td><td>Type <b>Image</b> (foto do recibo/nota, opcional)</td></tr>
+<tr><td>Diarias</td><td>ID</td><td>Key ✔ · Initial value <code>UNIQUEID()</code> · Show ✘</td></tr>
+<tr><td>Diarias</td><td>Data</td><td>Type <b>Date</b> · Initial value <code>TODAY()</code></td></tr>
+<tr><td>Diarias</td><td>Funcionario</td><td>Type <b>Ref</b> → Funcionarios</td></tr>
+<tr><td>Diarias</td><td>Obra</td><td>Type <b>Ref</b> → Obras</td></tr>
+<tr><td>Diarias</td><td>Diaria</td><td>Type <b>Price</b> · Initial value <code>[Funcionario].[Diaria_Padrao]</code></td></tr>
+<tr><td>Diarias</td><td>Passagem</td><td>Type <b>Price</b> · Initial value <code>[Funcionario].[Passagem_Padrao]</code></td></tr>
+<tr><td>Obras / Funcionarios / Categorias</td><td>1ª coluna</td><td>Key ✔ e Label ✔</td></tr>
+</table>
+<p style="font-size:13.5px;color:var(--text2)">Sobre o custo: o AppSheet é gratuito no modo <b>protótipo</b>, com até 10 usuários de teste. Use só 1 ou 2 contas e <b>não clique em "Deploy"</b>. Se um dia o Google bloquear o uso gratuito, nada se perde: os dados continuam na planilha. Dá para trocar o app por um Google Forms (também gratuito) sem mudar este painel.</p>
+
+<h2>Passo 3: lançar no dia a dia</h2>
+<ul>
+<li><b>Gastou ou recebeu dinheiro?</b> → <i>Novo gasto/recebimento</i>: escolha Entrada ou Saída, a categoria, a obra e o valor (sempre positivo). Tire foto do recibo se tiver.</li>
+<li><b>Funcionário trabalhou?</b> → <i>Nova diária</i>: escolha o funcionário e a obra. Diária e passagem já vêm preenchidas e podem ser alteradas.</li>
+<li>Gasto da casa <b>não</b> entra aqui. Misturar com a empresa esconde o lucro real.</li>
+</ul>
+
+<h2>Passo 4: ligar este painel ao Google (uma vez só)</h2>
+<ol>
+<li>Na planilha do Google: <b>Arquivo → Compartilhar → Publicar na Web</b>.</li>
+<li>Escolha <b>Documento inteiro</b> e o formato <b>Microsoft Excel (.xlsx)</b>. Clique em <b>Publicar</b> e copie o link.</li>
+<li>Cole o link aqui e clique em Salvar. A partir daí, é só clicar em <b>⟳ Atualizar do Google</b>.</li>
+</ol>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=xlsx" style="flex:1;min-width:280px"><button class="btn primary" id="btnSaveUrl">Salvar link</button></div>
+<p style="font-size:13.5px;color:var(--text2)">⚠️ Atenção: quem tiver esse link consegue ver os dados. O link é longo e impossível de adivinhar, mas não o compartilhe. Se preferir não publicar, use o caminho manual: na planilha, <b>Arquivo → Fazer download → Microsoft Excel (.xlsx)</b>, e aqui no painel clique em <b>Abrir arquivo .xlsx</b>.</p>
+
+<h2>Relatórios em PDF e JPG</h2>
+<ul>
+<li>Escolha o <b>Período</b> e a <b>Obra</b> nos filtros. O relatório sai exatamente com o que está na tela.</li>
+<li><b>📄 Baixar PDF</b>: na 1ª página ficam os indicadores, gráficos e obras; nas páginas seguintes, a lista de todos os movimentos do período com os totais. Bom para imprimir ou mandar ao contador.</li>
+<li><b>🖼️ Baixar JPG</b>: uma imagem só com o resumo visual, pronta para mandar no WhatsApp.</li>
+<li>Os arquivos vão para a pasta Downloads com nome tipo <code>Relatorio_Obras_nov_26_2026-12-09.pdf</code>.</li>
+</ul>
+<h2>Passo 5: backup no computador</h2>
+<ul>
+<li>Uma vez por semana, clique em <b>💾 Baixar backup</b>. Um arquivo <code>Backup_Obras_AAAA-MM-DD.xlsx</code> vai para a pasta Downloads. Guarde numa pasta "Backups Obras".</li>
+<li>O painel avisa quando o último backup tem mais de 7 dias.</li>
+<li>O backup abre de novo neste painel (Abrir arquivo .xlsx), no LibreOffice ou no Google Planilhas. Se algo der errado na planilha online, dá para restaurar a partir dele.</li>
+<li>O Google também guarda o histórico da planilha: <b>Arquivo → Histórico de versões</b>.</li>
+<li>Este painel funciona sem internet: ele lembra dos últimos dados carregados neste computador.</li>
+</ul>
+</div></section>
+</main>
+
+<script>/*__XLSX__*/</script>
+<script>/*__CHART__*/</script>
+<script>/*__H2C__*/</script>
+<script>/*__JSPDF__*/</script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const brl=v=>(v<0?"-":"")+"R$ "+Math.abs(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl0=v=>(v<0?"-":"")+"R$ "+Math.abs(v).toLocaleString("pt-BR",{maximumFractionDigits:0});
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const C1="#ffd60a",C2="#ff4f8b",GOOD="#3ddc84",BAD="#ff4d6d";
+let rawWb=null, data=null, charts={};
+
+/* ---------- parsing ---------- */
+function num(v){ if(v==null||v==="")return 0; if(typeof v==="number")return v;
+  let s=String(v).replace(/[R$\s]/g,""); if(s.includes(","))s=s.replace(/\./g,"").replace(",","."); const n=parseFloat(s); return isNaN(n)?0:n;}
+function date(v){ if(v==null||v==="")return null; if(v instanceof Date)return isNaN(v)?null:v;
+  if(typeof v==="number"){const d=XLSX.SSF.parse_date_code(v); return d?new Date(d.y,d.m-1,d.d):null;}
+  const m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){let y=+m[3]; if(y<100)y+=2000; return new Date(y,m[2]-1,+m[1]);}
+  const d=new Date(v); return isNaN(d)?null:d;}
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function rows(wb,name){ const sn=wb.SheetNames.find(n=>norm(n)===norm(name)); if(!sn)return [];
+  return XLSX.utils.sheet_to_json(wb.Sheets[sn],{defval:null,raw:true}).map(r=>{const o={};for(const k in r)o[norm(k)]=r[k];return o;});}
+const str=v=>v==null?"":String(v).trim();
+
+function fromWorkbook(wb){
+  const L=rows(wb,"Lancamentos"), D=rows(wb,"Diarias"), O=rows(wb,"Obras");
+  if(!L.length&&!D.length&&!O.length) throw new Error("Não encontrei as abas Lancamentos / Diarias / Obras neste arquivo.");
+  const mov=[];
+  L.forEach(r=>{ const v=num(r.valor); if(!v&&!str(r.descricao))return;
+    const t=norm(r.tipo).startsWith("entr")?"Entrada":"Saída";
+    mov.push({id:str(r.id),data:date(r.data),tipo:t,cat:str(r.categoria)||"Sem categoria",obra:str(r.obra),func:"",desc:str(r.descricao),valor:Math.abs(v),src:"L"});});
+  D.forEach(r=>{ const d=num(r.diaria), p=num(r.passagem); if(!d&&!p)return;
+    const base={id:str(r.id),data:date(r.data),tipo:"Saída",obra:str(r.obra),func:str(r.funcionario)||"Sem nome",src:"D"};
+    if(d)mov.push({...base,cat:"Mão de obra (diárias)",desc:"Diária - "+base.func+(str(r.observacao)?" · "+str(r.observacao):""),valor:d,mo:true});
+    if(p)mov.push({...base,cat:"Passagens",desc:"Passagem - "+base.func,valor:p,mo:true});});
+  const obras=O.filter(r=>str(r.obra)).map(r=>({nome:str(r.obra),local:str(r.local),inicio:date(r.inicio),prazo:date(r.prazo),orc:num(r.orcamento),contr:num(r.valorcontratado),status:str(r.status)}));
+  return {mov,obras};
+}
+function serialize(d){return JSON.stringify({mov:d.mov.map(m=>({...m,data:m.data?m.data.toISOString():null})),obras:d.obras.map(o=>({...o,inicio:o.inicio&&o.inicio.toISOString(),prazo:o.prazo&&o.prazo.toISOString()}))});}
+function deserialize(s){const d=JSON.parse(s);d.mov.forEach(m=>m.data=m.data?new Date(m.data):null);d.obras.forEach(o=>{o.inicio=o.inicio?new Date(o.inicio):null;o.prazo=o.prazo?new Date(o.prazo):null});return d;}
+
+function load(wb, origem){
+  data=fromWorkbook(wb); rawWb=wb;
+  const now=new Date();
+  LS.set("obrabi_data",serialize(data)); LS.set("obrabi_loaded",now.toISOString()); LS.set("obrabi_origin",origem);
+  try{ // keep raw workbook too (for full backup offline)
+    LS.set("obrabi_wb",XLSX.write(wb,{type:"base64",bookType:"xlsx"}));
+  }catch(e){}
+  setupFilters(); render(); setStatus();
+}
+function setStatus(){
+  const t=LS.get("obrabi_loaded"), o=LS.get("obrabi_origin")||"", b=LS.get("obrabi_backup");
+  let s=t?`Dados de <b>${new Date(t).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</b> (${o})`:"Nenhum dado carregado";
+  if(t){ if(!b) s+=" · <span style='color:var(--warn)'>nenhum backup feito ainda</span>";
+    else{const dias=Math.floor((Date.now()-new Date(b))/864e5); s+= dias>7?` · <span style='color:var(--warn)'>último backup há ${dias} dias</span>`:` · backup: ${new Date(b).toLocaleDateString("pt-BR")}`;}}
+  $("status").innerHTML=s;
+}
+
+/* ---------- filters ---------- */
+const mkey=d=>d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"):"sem";
+const mlabel=k=>k==="sem"?"Sem data":MES[+k.slice(5)-1]+"/"+k.slice(2,4);
+function setupFilters(){
+  const ms=[...new Set(data.mov.map(m=>mkey(m.data)))].filter(k=>k!=="sem").sort().reverse();
+  const hasSem=data.mov.some(m=>!m.data);
+  const cur=$("fMes").value;
+  $("fMes").innerHTML=`<option value="all">Todo o período</option>`+ms.map(k=>`<option value="${k}">${mlabel(k)}</option>`).join("")+(hasSem?`<option value="sem">Sem data</option>`:"");
+  if([...$("fMes").options].some(o=>o.value===cur))$("fMes").value=cur;
+  const obras=[...new Set([...data.obras.map(o=>o.nome),...data.mov.map(m=>m.obra).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const co=$("fObra").value;
+  $("fObra").innerHTML=`<option value="all">Todas as obras</option>`+obras.map(o=>`<option>${esc(o)}</option>`).join("")+(data.mov.some(m=>!m.obra)?`<option value="__none">Sem obra informada</option>`:"");
+  if([...$("fObra").options].some(o=>o.value===co))$("fObra").value=co;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function byObra(m){const f=$("fObra").value; return f==="all"||(f==="__none"?!m.obra:m.obra===f);}
+function byMes(m){const f=$("fMes").value; return f==="all"||mkey(m.data)===f;}
+
+/* ---------- charts ---------- */
+Chart.defaults.font.family='"Segoe UI",Roboto,Arial,sans-serif'; Chart.defaults.color="#a1a1aa"; Chart.defaults.plugins.tooltip.backgroundColor="#1f1f26"; Chart.defaults.plugins.tooltip.borderColor="#3a3a44"; Chart.defaults.plugins.tooltip.borderWidth=1; Chart.defaults.plugins.tooltip.padding=10; Chart.defaults.plugins.tooltip.titleColor="#ffd60a"; Chart.defaults.font.size=12;
+const gridC="#22222a";
+function chart(id,cfg){ if(charts[id])charts[id].destroy(); charts[id]=new Chart($(id),cfg); }
+const tipMoney={callbacks:{label:c=>" "+(c.dataset.label?c.dataset.label+": ":"")+brl(c.parsed[c.chart.options.indexAxis==="y"?"x":"y"])}};
+function barOpts(horizontal,legend){return{indexAxis:horizontal?"y":"x",responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:!!legend,position:"top",align:"start",labels:{boxWidth:12,boxHeight:12}},tooltip:tipMoney},
+  scales:{[horizontal?"x":"y"]:{grid:{color:gridC},border:{display:false},ticks:{callback:v=>brl0(v),maxTicksLimit:6,maxRotation:0}},[horizontal?"y":"x"]:{grid:{display:false}}}};}
+const ds=(label,data,color)=>({label,data,backgroundColor:color,borderRadius:4,borderSkipped:"start",maxBarThickness:34,categoryPercentage:.7,barPercentage:.9});
+
+/* ---------- render ---------- */
+function render(){
+  if(!data)return;
+  $("emptyState").classList.add("hidden"); $("dash").classList.remove("hidden");
+  const all=data.mov.filter(byObra), cur=all.filter(byMes);
+  const sum=(a,f)=>a.filter(f).reduce((s,m)=>s+m.valor,0);
+  const ent=sum(cur,m=>m.tipo==="Entrada"), sai=sum(cur,m=>m.tipo==="Saída"), mo=sum(cur,m=>m.mo), res=ent-sai;
+  $("kIn").textContent=brl(ent); $("kInH").textContent=cur.filter(m=>m.tipo==="Entrada").length+" recebimento(s)";
+  $("kOut").textContent=brl(sai); $("kOutH").textContent=cur.filter(m=>m.tipo==="Saída").length+" item(ns)";
+  $("kRes").textContent=brl(res); $("kRes").className="v "+(res>=0?"pos":"neg"); $("kResH").textContent=res>=0?"lucro no período":"prejuízo no período";
+  $("kMar").textContent=ent?(res/ent*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%":"-"; $("kMar").className="v "+(ent?(res>=0?"pos":"neg"):"");
+  $("kMo").textContent=brl(mo); $("kMoH").textContent=sai?Math.round(mo/sai*100)+"% das saídas":"";
+
+  // monthly
+  const ks=[...new Set(all.map(m=>mkey(m.data)))].sort((a,b)=>a==="sem"?1:b==="sem"?-1:a.localeCompare(b));
+  chart("cMes",{type:"bar",data:{labels:ks.map(mlabel),datasets:[ds("Entradas",ks.map(k=>sum(all,m=>mkey(m.data)===k&&m.tipo==="Entrada")),C1),ds("Saídas",ks.map(k=>sum(all,m=>mkey(m.data)===k&&m.tipo==="Saída")),C2)]},options:barOpts(false,true)});
+
+  // categories
+  const cat={}; cur.filter(m=>m.tipo==="Saída").forEach(m=>cat[m.cat]=(cat[m.cat]||0)+m.valor);
+  const ce=Object.entries(cat).sort((a,b)=>b[1]-a[1]);
+  chart("cCat",{type:"bar",data:{labels:ce.map(e=>e[0]),datasets:[ds("",ce.map(e=>e[1]),C2)]},options:barOpts(true,false)});
+
+  // funcionarios
+  const fu={}; cur.filter(m=>m.mo).forEach(m=>fu[m.func]=(fu[m.func]||0)+m.valor);
+  const fe=Object.entries(fu).sort((a,b)=>b[1]-a[1]);
+  chart("cFunc",{type:"bar",data:{labels:fe.map(e=>e[0]),datasets:[ds("",fe.map(e=>e[1]),C1)]},options:barOpts(true,false)});
+
+  // result per obra
+  const ro={}; cur.forEach(m=>{const k=m.obra||"Sem obra informada"; ro[k]=(ro[k]||0)+(m.tipo==="Entrada"?m.valor:-m.valor);});
+  const re=Object.entries(ro).sort((a,b)=>b[1]-a[1]);
+  chart("cResObra",{type:"bar",data:{labels:re.map(e=>e[0]),datasets:[{...ds("",re.map(e=>e[1]),re.map(e=>e[1]>=0?GOOD:BAD)),borderSkipped:false}]},options:barOpts(true,false)});
+
+  // obras table (full period)
+  const today=new Date(); today.setHours(0,0,0,0);
+  const fo=$("fObra").value;
+  const obras=data.obras.filter(o=>fo==="all"||o.nome===fo);
+  let h=`<tr><th>Obra</th><th>Local</th><th>Status</th><th class="n">Orçamento</th><th class="n">Gasto</th><th>% do orçamento</th><th class="n">Saldo</th><th class="n">Recebido</th><th class="n">Prazo</th></tr>`;
+  obras.forEach(o=>{
+    const g=data.mov.filter(m=>m.obra===o.nome&&m.tipo==="Saída").reduce((s,m)=>s+m.valor,0);
+    const rec=data.mov.filter(m=>m.obra===o.nome&&m.tipo==="Entrada").reduce((s,m)=>s+m.valor,0);
+    const p=o.orc?g/o.orc:null;
+    let prazo="-"; if(o.prazo&&norm(o.status).startsWith("conclu")){prazo=o.prazo.toLocaleDateString("pt-BR")+`<br><span style="font-size:11.5px;color:#3ddc84">concluída</span>`;} else if(o.prazo){const d=Math.round((o.prazo-today)/864e5); prazo=o.prazo.toLocaleDateString("pt-BR")+`<br><span style="font-size:11.5px;color:${d<0?BAD:"#a1a1aa"}">${d<0?"atrasada "+(-d)+" dias":d+" dias restantes"}</span>`;}
+    h+=`<tr><td><b>${esc(o.nome)}</b></td><td>${esc(o.local)}</td><td><span class="tag">${esc(o.status||"-")}</span></td><td class="n">${o.orc?brl(o.orc):"<span style='color:var(--warn)'>não informado</span>"}</td><td class="n">${brl(g)}</td>
+      <td>${p==null?"-":`<div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1"><i class="${p>1?"over":p>.8?"alert":""}" style="width:${Math.min(p,1)*100}%"></i></div><span style="font-size:12.5px;min-width:44px;text-align:right">${(p*100).toFixed(0)}%</span></div>`}</td>
+      <td class="n ${o.orc&&o.orc-g<0?"neg":""}">${o.orc?brl(o.orc-g):"-"}</td><td class="n">${brl(rec)}${o.contr?`<br><span style="font-size:11.5px;color:var(--text2)">de ${brl0(o.contr)} contratado</span>`:""}</td><td class="n">${prazo}</td></tr>`;});
+  $("tObras").innerHTML=obras.length?h:"<tr><td>Nenhuma obra cadastrada.</td></tr>";
+
+  // alerts (full data, ignores filters)
+  const A=[]; const M=data.mov;
+  const GERAIS=["administrativo","impostosetaxas"]; const semData=M.filter(m=>!m.data), semObra=M.filter(m=>!m.obra&&!GERAIS.includes(norm(m.cat)));
+  if(semData.length)A.push(`📅 <b>${semData.length}</b> movimento(s) sem data, somando ${brl(semData.reduce((s,m)=>s+m.valor,0))}. Eles aparecem como "Sem data" e ficam fora da visão mensal.`);
+  if(semObra.length)A.push(`🏗️ <b>${semObra.length}</b> movimento(s) sem obra, somando ${brl(semObra.reduce((s,m)=>s+m.valor,0))}. Sem a obra, não dá para saber se ela dá lucro. (Administrativo e impostos podem ficar sem obra: são gastos gerais da empresa.)`);
+  data.obras.forEach(o=>{ if(!o.orc)A.push(`💰 A obra <b>${esc(o.nome)}</b> está sem orçamento cadastrado.`);
+    const g=M.filter(m=>m.obra===o.nome&&m.tipo==="Saída").reduce((s,m)=>s+m.valor,0);
+    if(o.orc&&g>o.orc)A.push(`🔴 A obra <b>${esc(o.nome)}</b> estourou o orçamento: gasto ${brl(g)} de ${brl(o.orc)}.`);
+    else if(o.orc&&g>.8*o.orc)A.push(`🟠 A obra <b>${esc(o.nome)}</b> já usou ${(g/o.orc*100).toFixed(0)}% do orçamento.`);});
+  const orfas=[...new Set(M.map(m=>m.obra).filter(n=>n&&!data.obras.some(o=>o.nome===n)))];
+  if(orfas.length)A.push(`❓ Obra(s) usada(s) nos lançamentos mas não cadastrada(s) na aba Obras: ${orfas.map(esc).join(", ")}.`);
+  const mig=M.filter(m=>norm(m.cat).includes("migrado"));
+  if(mig.length)A.push(`📦 ${brl(mig.reduce((s,m)=>s+m.valor,0))} entraram como "Saldo anterior (migrado)", sem detalhe. Se tiver os gastos detalhados, substitua.`);
+  $("alerts").innerHTML=A.length?A.map(a=>`<div class="alert">${a}</div>`).join(""):`<div class="alert ok">✅ Tudo certo: todos os movimentos têm data e obra, e nenhuma obra passou de 80% do orçamento.</div>`;
+
+  renderMov();
+}
+function renderMov(){
+  const q=norm($("q").value);
+  const cur=data.mov.filter(byObra).filter(byMes).filter(m=>!q||norm([m.desc,m.obra,m.cat,m.func].join(" ")).includes(q))
+    .sort((a,b)=>(b.data?b.data.getTime():Infinity)-(a.data?a.data.getTime():Infinity));
+  let h=`<tr><th>Data</th><th>Tipo</th><th>Categoria</th><th>Obra</th><th>Descrição</th><th class="n">Valor</th></tr>`;
+  cur.slice(0,500).forEach(m=>{h+=`<tr><td>${m.data?m.data.toLocaleDateString("pt-BR"):"<span style='color:var(--warn)'>sem data</span>"}</td><td><span class="tag ${m.tipo==="Entrada"?"in":"out"}">${m.tipo}</span></td><td>${esc(m.cat)}</td><td>${m.obra?esc(m.obra):"<span style='color:var(--warn)'>-</span>"}</td><td>${esc(m.desc)}</td><td class="n ${m.tipo==="Entrada"?"pos":""}">${m.tipo==="Entrada"?"":"-"}${brl(m.valor)}</td></tr>`;});
+  $("tMov").innerHTML=cur.length?h:"<tr><td>Nenhum movimento para este filtro.</td></tr>";
+}
+
+/* ---------- actions ---------- */
+$("file").addEventListener("change",e=>{const f=e.target.files[0]; if(!f)return; const rd=new FileReader();
+  rd.onload=ev=>{try{load(XLSX.read(ev.target.result,{type:"array",cellDates:true}),"arquivo "+f.name)}catch(err){alert("Não consegui ler o arquivo: "+err.message)}}; rd.readAsArrayBuffer(f); e.target.value="";});
+$("btnUpdate").addEventListener("click",async()=>{
+  const url=LS.get("obrabi_url"); if(!url){alert("Primeiro configure o link do Google em 'Como usar → Passo 4'."); showHelp(); return;}
+  $("btnUpdate").disabled=true; $("btnUpdate").textContent="Buscando...";
+  try{const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"}); if(!r.ok)throw new Error("HTTP "+r.status);
+    load(XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true}),"Google Planilhas");}
+  catch(err){alert("Não consegui buscar do Google ("+err.message+").\nVerifique a internet e se o link publicado está no formato .xlsx.\nOs últimos dados salvos continuam aparecendo.");}
+  finally{$("btnUpdate").disabled=false; $("btnUpdate").textContent="⟳ Atualizar do Google";}
+});
+$("btnBackup").addEventListener("click",()=>{
+  let wb=rawWb; if(!wb){const b64=LS.get("obrabi_wb"); if(b64)try{wb=XLSX.read(b64,{type:"base64",cellDates:true})}catch(e){}}
+  if(!wb){alert("Carregue os dados primeiro."); return;}
+  const d=new Date(), name=`Backup_Obras_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.xlsx`;
+  XLSX.writeFile(wb,name); LS.set("obrabi_backup",d.toISOString()); setStatus();
+});
+$("btnSaveUrl").addEventListener("click",()=>{const u=$("url").value.trim();
+  if(!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(u)){alert("Esse não parece um link do Google Planilhas publicado.");return;}
+  if(!/output=xlsx/.test(u)&&!confirm("O link não termina em output=xlsx. Na tela 'Publicar na Web', escolha o formato Microsoft Excel (.xlsx). Salvar mesmo assim?"))return;
+  LS.set("obrabi_url",u); alert("Link salvo! Agora clique em 'Painel' e depois em 'Atualizar do Google'.");});
+$("fMes").addEventListener("change",render); $("fObra").addEventListener("change",render); $("q").addEventListener("input",renderMov);
+function showHelp(){$("viewDash").classList.add("hidden");$("viewHelp").classList.remove("hidden");$("tabHelp").classList.add("on");$("tabDash").classList.remove("on");}
+$("tabHelp").onclick=showHelp;
+$("tabDash").onclick=()=>{$("viewHelp").classList.add("hidden");$("viewDash").classList.remove("hidden");$("tabDash").classList.add("on");$("tabHelp").classList.remove("on");};
+
+
+/* ---------- export ---------- */
+function fileStamp(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function slug(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");}
+function reportName(ext){const p=$("fMes").selectedOptions[0].text, o=$("fObra").selectedOptions[0].text;
+  let n="Relatorio_Obras"; if($("fMes").value!=="all")n+="_"+slug(p); if($("fObra").value!=="all")n+="_"+slug(o); return n+"_"+fileStamp()+"."+ext;}
+async function withExport(fn){
+  if(!data){alert("Carregue os dados primeiro.");return;}
+  $("rPer").textContent=$("fMes").selectedOptions[0].text; $("rObra").textContent=$("fObra").selectedOptions[0].text;
+  $("rGen").textContent=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+  const ov=document.createElement("div"); ov.className="busy"; ov.textContent="Gerando relatório...";
+  document.body.classList.add("exporting"); document.body.appendChild(ov);
+  Object.values(charts).forEach(c=>{c.options.animation=false;c.resize();c.update("none");});
+  await new Promise(r=>setTimeout(r,250));
+  try{ await fn(); } catch(e){ alert("Não consegui gerar o relatório: "+e.message); }
+  finally{ ov.remove(); document.body.classList.remove("exporting"); Object.values(charts).forEach(c=>{c.resize();c.update("none");}); }
+}
+const shot=el=>html2canvas(el,{backgroundColor:"#09090b",scale:2,logging:false,ignoreElements:e=>e.classList&&e.classList.contains("busy")});
+function download(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+
+$("btnJpg").addEventListener("click",()=>withExport(async()=>{
+  const c=await shot($("dash"));
+  download(c.toDataURL("image/jpeg",0.92),reportName("jpg"));
+}));
+
+$("btnPdf").addEventListener("click",()=>withExport(async()=>{
+  const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  const W=210,H=297,M=10,CW=W-2*M,GAP=4; let y=M;
+  const bg=()=>{pdf.setFillColor(9,9,11);pdf.rect(0,0,W,H,"F");};
+  const footer=()=>{pdf.setFontSize(8);pdf.setTextColor(140,140,150);pdf.text("Obra BI · Relatório financeiro",M,H-5);pdf.text("Página "+pdf.getNumberOfPages(),W-M,H-5,{align:"right"});};
+  const newPage=()=>{footer();pdf.addPage();bg();y=M;};
+  bg();
+  async function place(els){ // els: array of 1 (full) or 2 (half) elements -> one row
+    const canv=await Promise.all(els.map(shot));
+    const w=els.length===1?CW:(CW-GAP)/2;
+    const hs=canv.map(c=>c.height*w/c.width); const h=Math.max(...hs);
+    if(y+h>H-12&&y>M)newPage();
+    canv.forEach((c,i)=>pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",M+i*(w+GAP),y,w,hs[i]));
+    y+=h+GAP;
+  }
+  await place([$("rptHead")]);
+  await place([document.querySelector(".kpis")]);
+  const cards=[...document.querySelectorAll("#dash .grid > .card")].filter(c=>c.id!=="cardMov"&&c.offsetParent!==null);
+  for(let i=0;i<cards.length;i++){
+    if(cards[i].classList.contains("full")){await place([cards[i]]);continue;}
+    if(cards[i+1]&&!cards[i+1].classList.contains("full")){await place([cards[i],cards[i+1]]);i++;} else await place([cards[i]]);
+  }
+  // movimentos: native table
+  const mov=data.mov.filter(byObra).filter(byMes).sort((a,b)=>(b.data?b.data.getTime():Infinity)-(a.data?a.data.getTime():Infinity));
+  newPage();
+  pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.setTextColor(255,214,10);pdf.text("Movimentos do período",M,y+5);
+  pdf.setFont("helvetica","normal");pdf.setFontSize(8.5);pdf.setTextColor(161,161,170);pdf.text(`${mov.length} movimento(s) · Período: ${$("rPer").textContent} · Obra: ${$("rObra").textContent}`,M,y+10);
+  y+=16;
+  const cols=[["Data",18],["Tipo",14],["Categoria",38],["Obra",36],["Descrição",58],["Valor",26]];
+  const head=()=>{pdf.setFillColor(26,26,32);pdf.rect(M,y-4,CW,6.5,"F");pdf.setFont("helvetica","bold");pdf.setFontSize(8);pdf.setTextColor(161,161,170);
+    let x=M+1.5; cols.forEach(([n,w],i)=>{pdf.text(n,i===5?M+CW-1.5:x,y,{align:i===5?"right":"left"});x+=w;}); y+=6;pdf.setFont("helvetica","normal");};
+  const fit=(s,w)=>{s=String(s||"-");while(s.length>1&&pdf.getTextWidth(s)>w-2)s=s.slice(0,-2)+"…";return s;};
+  head();
+  mov.forEach((m,k)=>{
+    if(y>H-16){newPage();head();}
+    if(k%2){pdf.setFillColor(19,19,23);pdf.rect(M,y-4,CW,5.6,"F");}
+    pdf.setFontSize(8);pdf.setTextColor(228,228,231);
+    const vals=[m.data?m.data.toLocaleDateString("pt-BR"):"sem data",m.tipo,m.cat,m.obra||"-",m.desc,(m.tipo==="Entrada"?"":"-")+brl(m.valor)];
+    let x=M+1.5; vals.forEach((v,i)=>{ if(i===1)pdf.setTextColor(...(m.tipo==="Entrada"?[255,214,10]:[255,138,176])); else if(i===5)pdf.setTextColor(...(m.tipo==="Entrada"?[61,220,132]:[228,228,231])); else pdf.setTextColor(228,228,231);
+      pdf.text(i===5?v:fit(v,cols[i][1]),i===5?M+CW-1.5:x,y,{align:i===5?"right":"left"});x+=cols[i][1];});
+    y+=5.6;});
+  const ent=mov.filter(m=>m.tipo==="Entrada").reduce((s,m)=>s+m.valor,0), sai=mov.filter(m=>m.tipo==="Saída").reduce((s,m)=>s+m.valor,0);
+  if(y>H-30)newPage();
+  y+=3;pdf.setDrawColor(255,214,10);pdf.setLineWidth(.4);pdf.line(M,y,M+CW,y);y+=6;
+  pdf.setFont("helvetica","bold");pdf.setFontSize(9.5);
+  [["Total de entradas",brl(ent),[255,214,10]],["Total de saídas","-"+brl(sai),[255,138,176]],["Resultado",brl(ent-sai),ent-sai>=0?[61,220,132]:[255,77,109]]].forEach(([k,v,c])=>{
+    pdf.setTextColor(228,228,231);pdf.text(k,M+CW-60,y);pdf.setTextColor(...c);pdf.text(v,M+CW-1.5,y,{align:"right"});y+=6;});
+  footer();
+  pdf.save(reportName("pdf"));
+}));
+/* ---------- demo (GitHub Pages) ---------- */
+if(/^https?:/.test(location.protocol)){ $("demoBox").classList.remove("hidden");
+  $("btnDemo").addEventListener("click",async()=>{ try{ const r=await fetch("dados_exemplo.xlsx",{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
+    load(XLSX.read(await r.arrayBuffer(),{type:"array",cellDates:true}),"dados de exemplo"); }catch(e){ alert("Não encontrei os dados de exemplo: "+e.message); } }); }
+/* ---------- boot ---------- */
+$("url").value=LS.get("obrabi_url")||"";
+const saved=LS.get("obrabi_data");
+if(saved){try{data=deserialize(saved); setupFilters(); render();}catch(e){}}
+setStatus();
+window.__obrabi={load};
+})();
+</script>
+</body>
+</html>
