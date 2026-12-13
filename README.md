@@ -6,7 +6,6 @@ lucro, custo por obra, orçamento × gasto e mão de obra, com exportação em P
 
 > Projeto nascido de um caso real. **Todos os dados, nomes de obras e pessoas deste repositório são fictícios.**
 
-**▶ [Ver a demo](https://thiagosaidm.github.io/obra-bi/)**: abra e clique em *Ver com dados de exemplo*.
 
 ![Painel com dados de exemplo](docs/img/painel.png)
 
