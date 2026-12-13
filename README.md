@@ -6,9 +6,9 @@ lucro, custo por obra, orçamento × gasto e mão de obra, com exportação em P
 
 > Projeto nascido de um caso real. **Todos os dados, nomes de obras e pessoas deste repositório são fictícios.**
 
-**▶ [Ver a demo](https://thiagosaidm.github.io/Empreiteira-BI/)**: abra e clique em *Ver com dados de exemplo*.
+**▶ [Ver a demo](https://SEU-USUARIO.github.io/obra-bi/)**: abra e clique em *Ver com dados de exemplo*.
 
-![Painel com dados de exemplo](painel.png)
+![Painel com dados de exemplo](docs/img/painel.png)
 
 ## O problema
 
@@ -46,7 +46,7 @@ flowchart LR
 - **Backup .xlsx** com lembrete quando passa de 7 dias sem backup
 
 <p>
-<img src="relatorio_pdf.png" alt="Relatório em PDF" width="720">
+<img src="docs/img/relatorio_pdf.png" alt="Relatório em PDF" width="720">
 </p>
 
 ## Decisões de projeto
@@ -64,24 +64,24 @@ flowchart LR
 ```bash
 # 1. Gerar as planilhas (modelo em branco + exemplo fictício)
 pip install openpyxl
-python gerar_planilhas.py
+python scripts/gerar_planilhas.py
 
 # 2. Gerar o painel (baixa as bibliotecas do npm e embute tudo em um .html)
-python build_painel.py      # -> index.html
+python scripts/build_painel.py      # -> docs/index.html
 ```
 
-- Abra `index.html` no navegador e carregue `dados_exemplo.xlsx`.
-- Para um cliente real, siga [CONFIGURACAO.md](CONFIGURACAO.md).
+- Abra `docs/index.html` no navegador e carregue `planilhas/dados_exemplo.xlsx`.
+- Para um cliente real, siga [appsheet/CONFIGURACAO.md](appsheet/CONFIGURACAO.md).
 
 ## Estrutura
 
 ```
-painel_template.html             código-fonte do painel (bibliotecas entram no build)
-build_painel.py                  gera index.html (arquivo único, offline; é a demo do GitHub Pages)
-gerar_planilhas.py               gera o modelo em branco e os dados fictícios
-modelo_controle_financeiro.xlsx  planilha-base para um cliente novo
-dados_exemplo.xlsx               6 meses de dados fictícios (usado pela demo)
-CONFIGURACAO.md                  passo a passo do app no AppSheet
+painel/painel_template.html   código-fonte do painel (bibliotecas entram no build)
+scripts/build_painel.py       gera docs/index.html (arquivo único, offline)
+scripts/gerar_planilhas.py    gera o modelo em branco e os dados fictícios
+planilhas/                    modelo_controle_financeiro.xlsx e dados_exemplo.xlsx
+appsheet/CONFIGURACAO.md      passo a passo do app
+docs/                         demo publicada no GitHub Pages
 ```
 
 ## Limitações e próximos passos
